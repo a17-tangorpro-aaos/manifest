@@ -138,18 +138,19 @@ The manifest replaces upstream repositories with adapted forks from [`a17-tangor
 | Repository | Path in Source Tree | Branch | Description & Key Changes |
 | :--- | :--- | :--- | :--- |
 | [`manifest`](https://github.com/a17-tangorpro-aaos/manifest) | `manifest/` | `android-17.0.0_r1-tangorpro` | Custom manifest chaining upstream AOSP with tangorpro forks. |
-| [`packages_apps_Car_Settings`](https://github.com/a17-tangorpro-aaos/packages_apps_Car_Settings) | `packages/apps/Car/Settings` | `android-17.0.0_r1-tangorpro` | Automotive settings adapted for tablet screens and networking menus. |
+| [`packages_apps_Car_Settings`](https://github.com/a17-tangorpro-aaos/packages_apps_Car_Settings) | `packages/apps/Car/Settings` | `android-17.0.0_r1-tangorpro` | Automotive settings adapted for tablet screens and audio routing guard. |
 | [`packages_services_Car`](https://github.com/a17-tangorpro-aaos/packages_services_Car) | `packages/services/Car` | `android-17.0.0_r1-tangorpro` | `CarUpdatableDewdRRO` overlay (single task stack, default `CarLauncher`). |
-| [`device_google_car`](https://github.com/a17-tangorpro-aaos/device_google_car) | `device/google_car` | `android-17.0.0_r1-tangorpro` | Clean automotive base product definitions (removed proprietary GMS ties). |
-| [`hardware_interfaces`](https://github.com/a17-tangorpro-aaos/hardware_interfaces) | `hardware/interfaces` | `android-17.0.0_r1-tangorpro` | Relocated Vehicle HAL (VHAL) & AudioControl HAL to `system_ext`. |
-| [`build_release`](https://github.com/a17-tangorpro-aaos/build_release) | `build/release` | `android-17.0.0_r1-tangorpro` | Release flag configuration for Android 17 trunk staging. |
-| [`build_soong`](https://github.com/a17-tangorpro-aaos/build_soong) | `build/soong` | `android-17.0.0_r1-tangorpro` | Soong build modifications for automotive targets. |
-| [`external_skia`](https://github.com/a17-tangorpro-aaos/external_skia) | `external/skia` | `android-17.0.0_r1-tangorpro` | Skia 2D graphics rendering build configuration. |
-| [`system_core`](https://github.com/a17-tangorpro-aaos/system_core) | `system/core` | `android-17.0.0_r1-tangorpro` | Removed incompatible `rust_static_std` defaults in debuggerd. |
-| [`system_extras`](https://github.com/a17-tangorpro-aaos/system_extras) | `system/extras` | `android-17.0.0_r1-tangorpro` | Fixed Rust linking dependencies in simpleperf. |
-| [`system_unwinding`](https://github.com/a17-tangorpro-aaos/system_unwinding) | `system/unwinding` | `android-17.0.0_r1-tangorpro` | Fixed Rust linking dependencies in libunwindstack. |
-| [`device_google_tangorpro`](https://github.com/a17-tangorpro-aaos/device_google_tangorpro) | `device/google/tangorpro` | `android-17.0.0_r1-tangorpro` | `aosp_tangorpro_car.mk`, touchscreen IDC rules, audio routing, display configs. |
-| [`device_google_gs201`](https://github.com/a17-tangorpro-aaos/device_google_gs201) | `device/google/gs201` | `android-17.0.0_r1-tangorpro` | Tensor G2 platform definitions and kernel cmdline (`panic=0`). |
+| [`bootable_recovery`](https://github.com/a17-tangorpro-aaos/bootable_recovery) | `bootable/recovery` | `android-17.0.0_r1-tangorpro` | Set `vendor_available: true` on `libbootloader_message_vendor` for BootControl linking. |
+| [`device_google_car`](https://github.com/a17-tangorpro-aaos/device_google_car) | `device/google_car` | `android-17.0.0_r1-tangorpro` | Clean automotive base product definitions (removed proprietary GMS ties, added `disable_secretkeeper.rc` & `sepolicy_system_ext`). |
+| [`hardware_interfaces`](https://github.com/a17-tangorpro-aaos/hardware_interfaces) | `hardware/interfaces` | `android-17.0.0_r1-tangorpro` | Relocated Vehicle HAL (VHAL V4) & AudioControl HAL (V6) to `system_ext`. |
+| [`build_release`](https://github.com/a17-tangorpro-aaos/build_release) | `build/release` | `android-17.0.0_r1-tangorpro` | Pinned `RELEASE_KERNEL_TANGORPRO_VERSION` from `6.12` to `6.1` for Android 17 trunk staging. |
+| [`build_soong`](https://github.com/a17-tangorpro-aaos/build_soong) | `build/soong` | `android-17.0.0_r1-tangorpro` | Allowlisted Tensor graphics & `gchips` `Android.mk` files in `androidmk_denylist.go`. |
+| [`external_skia`](https://github.com/a17-tangorpro-aaos/external_skia) | `external/skia` | `android-17.0.0_r1-tangorpro` | Skia 2D graphics rendering build configuration for A17. |
+| [`system_core`](https://github.com/a17-tangorpro-aaos/system_core) | `system/core` | `android-17.0.0_r1-tangorpro` | Updated deprecated `rust_static_std` defaults in `debuggerd`. |
+| [`system_extras`](https://github.com/a17-tangorpro-aaos/system_extras) | `system/extras` | `android-17.0.0_r1-tangorpro` | Fixed Rust linking dependencies in `simpleperf`. |
+| [`system_unwinding`](https://github.com/a17-tangorpro-aaos/system_unwinding) | `system/unwinding` | `android-17.0.0_r1-tangorpro` | Fixed Rust linking dependencies in `libunwindstack`. |
+| [`device_google_tangorpro`](https://github.com/a17-tangorpro-aaos/device_google_tangorpro) | `device/google/tangorpro` | `android-17.0.0_r1-tangorpro` | Kernel 6.1 paths, `panic=0`, RescueParty disabled, `SettingsProvider` landscape defaults, `inject_bootcontrol_hal.sh`. |
+| [`device_google_gs201`](https://github.com/a17-tangorpro-aaos/device_google_gs201) | `device/google/gs201` | `android-17.0.0_r1-tangorpro` | Tensor G2 C++20/libc++ compatibility fixes (`powerstats`, `UsbDataSessionMonitor.h`). |
 | [`device_google_gs-common`](https://github.com/a17-tangorpro-aaos/device_google_gs-common) | `device/google/gs-common` | `android-17.0.0_r1-tangorpro` | Patched BootControl HAL (AIDL & HIDL) for slot safety (anti-EDL lockout). |
 | [`device_google_gs201-sepolicy`](https://github.com/a17-tangorpro-aaos/device_google_gs201-sepolicy) | `device/google/gs201-sepolicy` | `android-17.0.0_r1-tangorpro` | SELinux policies for automotive services in `system_ext`. |
 | [`device_google_gs101`](https://github.com/a17-tangorpro-aaos/device_google_gs101) | `device/google/gs101` | `android-17.0.0_r1-tangorpro` | Tensor base definitions and display compositor interfaces. |
@@ -201,9 +202,9 @@ A common question in Treble bring-up is: *Why inject BootControl into `vendor.im
 Because Google's driver package provides `vendor.img` as an existing filesystem (`vendor/google_devices/tangorpro/proprietary/vendor.img`), running `m superimage` packages Google's stock vendor image rather than the newly built binary from `out/target/product/tangorpro/vendor/bin/hw/`.
 
 #### Automated BootControl Injection
-We provide an automated script [`inject_bootcontrol_hal.sh`](file:///mnt/hemang/aaos_on_pixel/inject_bootcontrol_hal.sh) to handle this injection and rebuild `super.img`:
+We provide an automated script [`inject_bootcontrol_hal.sh`](inject_bootcontrol_hal.sh) (also synced to `device/google/tangorpro/inject_bootcontrol_hal.sh`) to handle this injection and rebuild `super.img`:
 ```bash
-./inject_bootcontrol_hal.sh
+./device/google/tangorpro/inject_bootcontrol_hal.sh
 ```
 
 <details>
@@ -273,7 +274,7 @@ Standard automotive platforms host the Vehicle HAL (VHAL) and AudioControl HAL i
 2. **Treble Integrity:** Modifying the prebuilt vendor partition's compiled SELinux policy (`vendor_sepolicy.cil`) and VINTF manifests is fragile and breaks Treble isolation.
 
 Following official Android Treble design for platform extensions (the same pattern used by Automotive GSI and Cuttlefish), automotive domain HALs are hosted in `system_ext` as **Framework HALs**:
-- **Vehicle HAL (VHAL):** Built as `android.hardware.automotive.vehicle@V3-default-service` in `system_ext` (`system_ext_specific: true`) with `type="framework"` in its VINTF manifest.
+- **Vehicle HAL (VHAL):** Built as `android.hardware.automotive.vehicle@V4-default-service` in `system_ext` (`system_ext_specific: true`) with `type="framework"` in its VINTF manifest.
 - **AudioControl HAL:** Relocated to `system_ext` with dynamic multizone routing enabled.
 
 This cleanly separates device-specific hardware drivers (which remain untouched in the vendor partition) from automotive domain logic (managed in the framework-extensible `system_ext` partition).
@@ -284,7 +285,7 @@ In `packages/services/Car/car_product/dewd/rro/CarUpdatableDewdRRO/res/values/co
 - `config_driverHomeComponent` is set to `com.android.car.carlauncher/.CarLauncher`.
 
 ### 6. Crash Loop Protection
-`panic=0` is added to `BOARD_KERNEL_CMDLINE` in `device/google/gs201/BoardConfig.mk`. If an unhandled kernel panic occurs during driver bring-up, the system freezes safely instead of repeatedly rebooting and exhausting bootloader retry counts.
+`panic=0` is added to `BOARD_KERNEL_CMDLINE` in `device/google/tangorpro/tangorpro/BoardConfig.mk`. If an unhandled kernel panic occurs during driver bring-up, the system freezes safely instead of repeatedly rebooting and exhausting bootloader retry counts.
 
 ---
 
@@ -300,15 +301,15 @@ lunch aosp_tangorpro_car-trunk_staging-userdebug
 m -j$(nproc)
 
 # 2. Inject BootControl HAL into vendor.img and rebuild super.img
-./inject_bootcontrol_hal.sh
+./device/google/tangorpro/inject_bootcontrol_hal.sh
 ```
 
 ### 2. Flashing the Source Build
 
 #### Option A: Automated Script
-Use the root flashing script:
+Use the [`flash_all_manual.sh`](flash_all_manual.sh) helper script (synced to `.repo/manifests/flash_all_manual.sh`):
 ```bash
-./flash_all_manual.sh
+./.repo/manifests/flash_all_manual.sh
 ```
 
 #### Option B: Fastboot Command Line
