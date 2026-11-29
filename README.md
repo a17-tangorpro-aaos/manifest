@@ -71,9 +71,10 @@ flash-all.bat
 > The automated script verifies device unlock status, flashes partitions with `--disable-verity --disable-verification`, writes `super.img`, formats userdata, reboots, and configures landscape orientation and touch handling over ADB.
 
 ### Method B: Manual Fastboot Flashing
-Standalone release archives bundle dynamic partitions into `super.img` rather than supplying uncompressed images. Flash partitions explicitly:
+Standalone release archives bundle dynamic partitions into `super.img` (populated in slot `a`) rather than supplying uncompressed images. Switch active slot to `a` and flash partitions explicitly:
 
 ```bash
+fastboot set_active a
 fastboot flash boot boot.img
 fastboot flash init_boot init_boot.img
 fastboot flash vendor_boot vendor_boot.img

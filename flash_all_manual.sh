@@ -22,8 +22,15 @@ if [ -z "$ANDROID_PRODUCT_OUT" ]; then
 fi
 
 echo "Using images from: $ANDROID_PRODUCT_OUT"
-echo "Waiting for device in bootloader..."
-fastboot wait-for-device
+if [ -z "$(fastboot devices 2>/dev/null)" ]; then
+    echo "Waiting for device in bootloader..."
+    while [ -z "$(fastboot devices 2>/dev/null)" ]; do
+        sleep 1
+    done
+fi
+
+echo "Setting active slot to 'a' (matching super.img logical partition layout)..."
+fastboot set_active a
 
 echo "Flashing boot, kernel, firmware, and dynamic super partitions..."
 fastboot flash boot "$ANDROID_PRODUCT_OUT/boot.img"
