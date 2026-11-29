@@ -17,7 +17,9 @@ This repository provides the manifest and complete build instructions to compile
 [**Repository Reference**](#repository-structure--modifications) • 
 [**Technical Architecture**](#technical-architecture) • 
 [**Building from Source**](#compilation-and-flashing) • 
+[**BootControl HAL Injection**](#2-injecting-the-bootcontrol-hal-into-vendorimg-required) • 
 [**Subsystem Status**](#subsystem-status) • 
+[**Recovery & Fastboot**](#recovery--diagnostics) • 
 [**Revert to Stock**](#reverting-to-stock-android-15)
 
 ---
@@ -199,63 +201,7 @@ A common question in Treble bring-up is: *Why inject BootControl into `vendor.im
 2. **Pre-existing Vendor VINTF & Init Definition:**  
    Google's prebuilt `vendor.img` already defines `/vendor/bin/hw/android.hardware.boot-service.default-pixel` in its init `.rc` files and `/vendor/etc/vintf/manifest.xml`. Replacing the binary directly in `vendor.img` preserves the existing vendor VINTF contract and SELinux domain without requiring vendor policy changes.
 
-Because Google's driver package provides `vendor.img` as an existing filesystem (`vendor/google_devices/tangorpro/proprietary/vendor.img`), running `m superimage` packages Google's stock vendor image rather than the newly built binary from `out/target/product/tangorpro/vendor/bin/hw/`.
-
-#### Automated BootControl Injection
-We provide an automated script [`inject_bootcontrol_hal.sh`](inject_bootcontrol_hal.sh) (also synced to `device/google/tangorpro/inject_bootcontrol_hal.sh`) to handle this injection and rebuild `super.img`:
-```bash
-./device/google/tangorpro/inject_bootcontrol_hal.sh
-```
-
-<details>
-<summary><b>Manual debugfs injection steps (Alternative)</b></summary>
-
-For developers who prefer executing the filesystem modifications manually:
-```bash
-# 1. Build the BootControl HAL binary
-m android.hardware.boot-service.default-pixel -j$(nproc)
-
-# 2. Inject into the proprietary vendor image with proper permissions and SELinux label
-TARGET_HAL="out/target/product/tangorpro/vendor/bin/hw/android.hardware.boot-service.default-pixel"
-VENDOR_IMG="vendor/google_devices/tangorpro/proprietary/vendor.img"
-
-debugfs -w "$VENDOR_IMG" << 'EOF'
-rm /bin/hw/android.hardware.boot-service.default-pixel
-write out/target/product/tangorpro/vendor/bin/hw/android.hardware.boot-service.default-pixel /bin/hw/android.hardware.boot-service.default-pixel
-sif /bin/hw/android.hardware.boot-service.default-pixel mode 0100755
-sif /bin/hw/android.hardware.boot-service.default-pixel uid 0
-sif /bin/hw/android.hardware.boot-service.default-pixel gid 2000
-ea_set /bin/hw/android.hardware.boot-service.default-pixel security.selinux u:object_r:hal_bootctl_default_exec:s0
-EOF
-
-# 3. Apply the same update to the staged build image if present
-if [ -f "out/target/product/tangorpro/vendor.img" ]; then
-debugfs -w out/target/product/tangorpro/vendor.img << 'EOF'
-rm /bin/hw/android.hardware.boot-service.default-pixel
-write out/target/product/tangorpro/vendor/bin/hw/android.hardware.boot-service.default-pixel /bin/hw/android.hardware.boot-service.default-pixel
-sif /bin/hw/android.hardware.boot-service.default-pixel mode 0100755
-sif /bin/hw/android.hardware.boot-service.default-pixel uid 0
-sif /bin/hw/android.hardware.boot-service.default-pixel gid 2000
-ea_set /bin/hw/android.hardware.boot-service.default-pixel security.selinux u:object_r:hal_bootctl_default_exec:s0
-EOF
-fi
-
-# 4. Pack the final dynamic super partition
-m superimage -j$(nproc)
-```
-</details>
-
-**Verification:**
-After booting, check kernel log:
-```bash
-adb shell dmesg | grep bootcontrolhal
-# Expected: bootcontrolhal: BootControl safety patch (AIDL): forcing slots to be bootable and successful
-```
-In fastboot mode, verify that retry counters are preserved:
-```bash
-fastboot getvar all 2>&1 | grep -E "slot-retry-count|slot-successful"
-# Expected: slot-retry-count:a:3, slot-retry-count:b:3, slot-successful:a:yes, slot-successful:b:yes
-```
+Because Google's driver package provides `vendor.img` as an existing filesystem (`vendor/google_devices/tangorpro/proprietary/vendor.img`), running `m superimage` packages Google's stock vendor image rather than the newly built binary from `out/target/product/tangorpro/vendor/bin/hw/`. See [**Injecting the BootControl HAL into `vendor.img`**](#2-injecting-the-bootcontrol-hal-into-vendorimg-required) below for the exact post-build injection commands (automated script and manual `debugfs` steps).
 
 ### 2. Hardware Compositing (libhwc2.1)
 Default automotive generic builds fall back to software rendering (`swiftshader`), limiting UI frame rates to 5–10 fps. We adapted `hardware/google/graphics/gs101` to compile `libhwc2.1`, linking directly with Mali GPU and Exynos Display Processor (DPU) drivers for full 60fps hardware-accelerated rendering.
@@ -292,19 +238,76 @@ In `packages/services/Car/car_product/dewd/rro/CarUpdatableDewdRRO/res/values/co
 ## Compilation and Flashing
 
 ### 1. Build from Source
+After running `repo sync` and extracting Google's proprietary drivers (`extract-google_devices-tangorpro.sh`), compile the Automotive OS target:
 ```bash
 cd ~/aaos_on_pixel
 source build/envsetup.sh
 lunch aosp_tangorpro_car-trunk_staging-userdebug
 
-# 1. Compile the complete tree
+# Compile the complete AOSP tree
 m -j$(nproc)
-
-# 2. Inject BootControl HAL into vendor.img and rebuild super.img
-./device/google/tangorpro/inject_bootcontrol_hal.sh
 ```
 
-### 2. Flashing the Source Build
+### 2. Injecting the BootControl HAL into `vendor.img` (Required)
+> [!IMPORTANT]
+> Google's proprietary driver archive installs a **prebuilt** `vendor.img` at `vendor/google_devices/tangorpro/proprietary/vendor.img`. Because `vendor.img` is prebuilt, running `m -j$(nproc)` compiles our safety-patched BootControl HAL (`android.hardware.boot-service.default-pixel`) into `out/target/product/tangorpro/vendor/bin/hw/`, **but does not automatically package it into `vendor.img` or `super.img`**.
+>
+> You must inject the compiled binary into `vendor.img` and regenerate `super.img` before flashing, otherwise the tablet will boot with Google's stock BootControl HAL and will not reset A/B slot retry counters automatically.
+
+#### Option A: Automated Injection Script (Recommended)
+Run the helper script synced by this manifest (`device/google/tangorpro/inject_bootcontrol_hal.sh`, also available in `.repo/manifests/inject_bootcontrol_hal.sh`):
+```bash
+./device/google/tangorpro/inject_bootcontrol_hal.sh
+```
+This script verifies `debugfs`, builds `android.hardware.boot-service.default-pixel` if needed, injects it into both `vendor/google_devices/tangorpro/proprietary/vendor.img` and `out/target/product/tangorpro/vendor.img` with the exact mode/UID/GID/SELinux xattr, and runs `m superimage -j$(nproc)`.
+
+#### Option B: Manual `debugfs` Injection Commands
+If you prefer to execute each step manually after `m -j$(nproc)`:
+```bash
+# 1. Build the patched BootControl HAL binary (if not already built)
+m android.hardware.boot-service.default-pixel -j$(nproc)
+
+# 2. Inject into Google's extracted prebuilt vendor.img with exact permissions & SELinux label
+VENDOR_IMG="vendor/google_devices/tangorpro/proprietary/vendor.img"
+debugfs -w "$VENDOR_IMG" << 'EOF'
+rm /bin/hw/android.hardware.boot-service.default-pixel
+write out/target/product/tangorpro/vendor/bin/hw/android.hardware.boot-service.default-pixel /bin/hw/android.hardware.boot-service.default-pixel
+sif /bin/hw/android.hardware.boot-service.default-pixel mode 0100755
+sif /bin/hw/android.hardware.boot-service.default-pixel uid 0
+sif /bin/hw/android.hardware.boot-service.default-pixel gid 2000
+ea_set /bin/hw/android.hardware.boot-service.default-pixel security.selinux u:object_r:hal_bootctl_default_exec:s0
+EOF
+
+# 3. Apply the same injection to the staged out/ vendor.img (if present)
+if [ -f "out/target/product/tangorpro/vendor.img" ]; then
+debugfs -w out/target/product/tangorpro/vendor.img << 'EOF'
+rm /bin/hw/android.hardware.boot-service.default-pixel
+write out/target/product/tangorpro/vendor/bin/hw/android.hardware.boot-service.default-pixel /bin/hw/android.hardware.boot-service.default-pixel
+sif /bin/hw/android.hardware.boot-service.default-pixel mode 0100755
+sif /bin/hw/android.hardware.boot-service.default-pixel uid 0
+sif /bin/hw/android.hardware.boot-service.default-pixel gid 2000
+ea_set /bin/hw/android.hardware.boot-service.default-pixel security.selinux u:object_r:hal_bootctl_default_exec:s0
+EOF
+fi
+
+# 4. Repack super.img with the patched vendor.img
+m superimage -j$(nproc)
+```
+
+#### Verify the Injection (Post-Boot)
+After flashing and booting, confirm that the safety-patched HAL executed:
+```bash
+# 1. Check kernel log via ADB
+adb shell dmesg | grep bootcontrolhal
+# Expected: bootcontrolhal: BootControl safety patch (AIDL): forcing slots to be bootable and successful
+
+# 2. Check slot retry counters in Fastboot
+adb reboot bootloader
+fastboot getvar all 2>&1 | grep -E "slot-retry-count|slot-successful"
+# Expected: slot-retry-count:a:3, slot-retry-count:b:3, slot-successful:a:yes, slot-successful:b:yes
+```
+
+### 3. Flashing the Source Build
 
 #### Option A: Automated Script
 Use the [`flash_all_manual.sh`](flash_all_manual.sh) helper script (synced to `.repo/manifests/flash_all_manual.sh`):
@@ -336,17 +339,33 @@ ANDROID_PRODUCT_OUT=out/target/product/tangorpro fastboot flashall -w --disable-
 
 ## Recovery & Diagnostics
 
-### Fastboot Slot Inspection and Manual Recovery
-To inspect or reset the active boot slot in Fastboot:
+### Fastboot `getvar` & Boot Slot Inspection
+First boot into Fastboot mode (either via `adb reboot bootloader` or by holding **Power + Volume Down** while powered off):
 
 ```bash
-# Query active slot and retry counts
-fastboot getvar all 2>&1 | grep -E "current-slot|slot-retry-count|slot-successful"
+# Reboot into Fastboot from Android
+adb reboot bootloader
 
-# Set slot A active
+# Print all bootloader variables
+fastboot getvar all
+
+# Filter for A/B slot state, retry counts, and unbootable flags
+# (Note: fastboot writes output to stderr, so 2>&1 is required when piping to grep)
+fastboot getvar all 2>&1 | grep -E "current-slot|slot-retry-count|slot-successful|slot-unbootable"
+
+# Query individual variables directly
+fastboot getvar current-slot
+fastboot getvar unlocked
+fastboot getvar version-bootloader
+```
+
+### Manual Slot Switching & Reboot
+If you need to manually switch the active A/B boot slot in Fastboot:
+```bash
+# Set slot A active (or 'b')
 fastboot set_active a
 
-# Reboot
+# Boot back into Android
 fastboot reboot
 ```
 
