@@ -107,6 +107,10 @@ adb shell pm disable-user --user 10 com.android.car.stub.launcher
 adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME
 ```
 
+**Why these packages are disabled on Pixel Tablet:**
+* **`com.android.car.rotary` (`CarRotaryController`):** An AAOS accessibility service designed for cars with a physical rotary dial / jog knob. Because the Pixel Tablet is a pure capacitive touchscreen device with no rotary hardware, leaving it enabled attaches an on-screen rotary overlay window that intercepts accessibility focus events and can freeze or block touchscreen taps. It is disabled for both `User 0` (Headless System User) and `User 10` (Driver).
+* **`com.android.car.stub.launcher` (`StubHome`):** A blank placeholder launcher included in AOSP 17 Automotive (`DEWD`) targets for multi-display task-stack windowing (`AutoTaskStackWindowing`). Because its `HOME` intent filter has `priority=20` while `CarLauncher` has `priority=0`, Android picks `StubHome` first and displays a blank black screen on single-screen tablets unless disabled. *(Note: If you switch to a newly created Guest or secondary user profile, run the same `pm disable-user --user <ID>` commands for that user ID—or remove `/system/priv-app/StubCarLauncher` via `adb remount`—to prevent a blank screen on new profiles.)*
+
 ---
 
 ## Source Code Setup
