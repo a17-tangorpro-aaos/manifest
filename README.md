@@ -25,7 +25,9 @@ This repository provides the manifest and complete build instructions to compile
 
 ## What's New in Android 17 r2
 
-Upgraded from `android-17.0.0_r1` (`CP2A.260605.016`, SDK `37.0`) to **`android-17.0.0_r2`** (`CP4A.261205.010`, SDK `37.2`, SPL `2026-12-05`):
+Upgraded from `android-17.0.0_r1` (`CP2A.260605.016`, SDK `37.0`) to **`android-17.0.0_r2`** (`CP4A.261205.010`, SDK `37.2`, SPL `2026-12-05` — **Android 17 QPR2 / AAOS 26Q4**):
+
+> **Official Google Release Notes:** [Android Automotive 26Q4 (AAOS 17 QPR2)](https://source.android.com/docs/automotive/start/releases/aaos-26q4) • [Android 17 / QPR1 / QPR2 Platform Release Notes](https://source.android.com/docs/whatsnew/android-17-release)
 
 * **Official `cp4a` Release Config:** Targets `aosp_tangorpro_car-cp4a-userdebug` (`aosp_current`) with **JDK 25**, **DEX v41**, **D8 release mode by default**, and **Clang `r596125`**.
 * **Leaner Fork Footprint (7 r1 Forks Dropped → Upstream AOSP):**
