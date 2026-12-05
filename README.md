@@ -36,21 +36,28 @@ Upgraded from `android-17.0.0_r1` (`CP2A.260605.016`, SDK `37.0`) to **`android-
 > [Android Automotive 26Q4 (AAOS 17 QPR2)](https://source.android.com/docs/automotive/start/releases/aaos-26q4) • [Android 17 / QPR1 / QPR2 Platform Release Notes](https://source.android.com/docs/whatsnew/android-17-release)
 
 ### Pixel Tablet (`tangorpro`) Port Changes & Fixes Applied for `r2`
-The items below are **our device-porting changes and fixes** to bring up `android-17.0.0_r2` cleanly on Pixel Tablet hardware:
+The tables below summarize **our device-porting changes and fixes** applied to bring up `android-17.0.0_r2` cleanly on Pixel Tablet hardware.
 
-* **Leaner Fork Footprint (7 `r1` Forks Dropped → Clean Upstream AOSP):**
-  * `packages/services/Car`: Dropped completely! Native Android 17 r2 **Landscape ScalableUI / DEWD** (`CarReferenceDynamicRRO` + `StubCarLauncher` + `CarUpdatableDewdRRO`) runs straight from untouched upstream AOSP — eliminating the last squashed fork so **100% (15/15)** of custom repos preserve full upstream git history.
-  * `packages/apps/Car/Settings`: Upstream r2 fixed `AudioRouteController.getDefaultAvailabilityStatus()` and moved `CarSettings` to `/system_ext` with AppFunctions V2.
-  * `build/release`: Eliminated by pinning `TARGET_LINUX_KERNEL_VERSION := 6.1` directly in `device/google/tangorpro/device-tangorpro.mk`.
-  * `external/skia`, `system/core`, `system/extras`, `system/unwinding`: All build cleanly from untouched upstream `android-17.0.0_r2`.
-* **Porting Fixes Applied for `r2` Bring-Up (2 New Forks):**
-  * **`hardware_google_gchips` (new fork):** Replaced root-of-source-tree `include_dirs: ["."]` with `local_include_dirs: ["."]` in `gralloc4/interfaces/libs/drmutils/Android.bp` to satisfy r2 Soong's ban on whole-tree globs.
-  * **`packages_apps_Car_LatinIME` (new fork):** Fixed an upstream `android-17.0.0_r2` regression (`def5c7ec02be`) in `KeyboardView.onBufferDraw()` where replacing `canvas.clipRect(mDirtyRect, Op.REPLACE)` with `canvas.clipRect(mDirtyRect)` without `canvas.save()`/`canvas.restore()` permanently collapsed `mCanvas`'s clip rect to empty, freezing the keyboard visually when switching between QWERTY and `123#` numbers/symbols.
-  * **`hardware_google_graphics_common`:** Updated `hwc3/Android.mk` to `android.hardware.graphics.composer3-command-buffer-V5` after r2 split `composer3-command-buffer` into versioned header libraries.
-  * **`device_google_gs201` & `device_google_gs101`:** Migrated `UsbDataSessionMonitor.cpp` from removed flag `enable_report_usb_data_compliance_warning` to `enable_usb_data_compliance_warning`.
-  * **`device_google_car`:** Rebased onto r2's upstream `tangorpro_car` updates (`aaudio.mmap_policy=1`, `persist.sys.tap_gesture=0`, GPS toggle); enables native Android 17 r2 **Landscape ScalableUI / DEWD** (`maindynamic` via `car_dewd_landscape_common.mk`), installs `/product/usr/idc/*.idc` (`ORIENTATION_270`) for 1:1 touch/stylus alignment, defaults `config_defaultNightMode=2`, and overrides prebuilt Android 15 `vendor.img` display props in `/product/etc/build.prop` (`ro.sf.lcd_density=220`, `ro.surface_flinger.primary_display_orientation=ORIENTATION_270`).
-  * **`hardware_interfaces`:** Relocates Vehicle HAL (`@V4`) and AudioControl HAL to `system_ext`, migrating AudioControl (`android.hardware.audiocontrol.internal_system`) to r2's `system_android_*` audio AIDL defaults and `libaudio_aidl_conversion_common_ndk_system`.
-  * **`build_soong` manifest fix:** Added `<linkfile>` entries for `Android.bp` and `bootstrap.bash` so fresh clones bootstrap cleanly.
+#### 1. Leaner Fork Footprint — 7 `r1` Forks Dropped → Clean Upstream AOSP
+
+| Dropped `r1` Fork | Why It's No Longer Needed in `r2` |
+| :--- | :--- |
+| `packages/services/Car` | Native Android 17 r2 Landscape ScalableUI / DEWD (`CarReferenceDynamicRRO` + `StubCarLauncher` + `CarUpdatableDewdRRO`) runs straight from untouched upstream AOSP — eliminating the last squashed fork so **100% (15/15)** of custom repos keep full upstream history. |
+| `packages/apps/Car/Settings` | Upstream r2 fixed `AudioRouteController.getDefaultAvailabilityStatus()` and moved `CarSettings` to `/system_ext` with AppFunctions V2. |
+| `build/release` | Eliminated by pinning `TARGET_LINUX_KERNEL_VERSION := 6.1` directly in `device/google/tangorpro/device-tangorpro.mk`. |
+| `external/skia`, `system/core`, `system/extras`, `system/unwinding` | All 4 build cleanly from untouched upstream `android-17.0.0_r2`. |
+
+#### 2. Porting Fixes Applied for `r2` Bring-Up (2 New Forks)
+
+| Component / Fork | Fix Applied for `r2` |
+| :--- | :--- |
+| `hardware_google_gchips` *(new)* | Replaced forbidden root-tree `include_dirs: ["."]` with `local_include_dirs: ["."]` in `gralloc4/interfaces/libs/drmutils/Android.bp` for r2 Soong. |
+| `packages_apps_Car_LatinIME` *(new)* | Fixed upstream r2 regression (`def5c7ec02be`) in `KeyboardView.onBufferDraw()` by wrapping `canvas.clipRect(mDirtyRect)` in `canvas.save()` / `canvas.restore()`, restoring `123#` ↔ `ABC` layout switching. |
+| `hardware_google_graphics_common` | Updated `hwc3/Android.mk` to `android.hardware.graphics.composer3-command-buffer-V5` after r2 split `composer3-command-buffer` into versioned header libs. |
+| `device_google_gs201` & `gs101` | Migrated `UsbDataSessionMonitor.cpp` from removed `enable_report_usb_data_compliance_warning` to `enable_usb_data_compliance_warning`. |
+| `device_google_car` | Rebased on r2 `tangorpro_car`; enables Landscape ScalableUI / DEWD (`maindynamic`), overrides prebuilt Android 15 `vendor.img` via `/product/etc/build.prop` (`220 dpi`, `ORIENTATION_270`) and `/product/usr/idc/*.idc` (touch + USI stylus), and defaults `config_defaultNightMode=2`. |
+| `hardware_interfaces` | Relocates VHAL (`@V4`) & AudioControl HAL to `system_ext`, migrating AudioControl (`android.hardware.audiocontrol.internal_system`) to r2 `system_android_*` AIDL defaults & `libaudio_aidl_conversion_common_ndk_system`. |
+| `build_soong` *(manifest)* | Added `<linkfile>` entries for `Android.bp` and `bootstrap.bash` so fresh clones bootstrap cleanly. |
 
 ---
 
