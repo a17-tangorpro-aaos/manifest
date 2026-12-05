@@ -1,13 +1,17 @@
 # Android Automotive OS 17 r2 (`CP4A.261205.010`) on Google Pixel Tablet (`tangorpro`)
 
 [![Branch](https://img.shields.io/badge/Branch-android--17.0.0__r2--tangorpro-blue?style=flat-square)](https://github.com/a17-tangorpro-aaos/manifest/tree/android-17.0.0_r2-tangorpro)
+[![Release](https://img.shields.io/badge/Release-v17.0.0__r2--cp4a-brightgreen?style=flat-square)](https://github.com/a17-tangorpro-aaos/manifest/releases/latest)
 [![Target](https://img.shields.io/badge/Device-Pixel%20Tablet%20%28tangorpro%29-informational?style=flat-square)](https://developers.google.com/android/images#tangorpro)
 [![SoC](https://img.shields.io/badge/SoC-Google%20Tensor%20G2-blueviolet?style=flat-square)](https://store.google.com)
 [![AOSP](https://img.shields.io/badge/AOSP-17.0.0__r2%20%28SDK%2037.2%20%7C%20CP4A%29-orange?style=flat-square)](https://android.googlesource.com/platform/manifest/+/refs/tags/android-17.0.0_r2)
 [![Kernel](https://img.shields.io/badge/Kernel-6.1%20LTS-success?style=flat-square)](https://android.googlesource.com/device/google/tangorpro-kernels/6.1)
 [![License](https://img.shields.io/badge/License-Apache%202.0-lightgrey?style=flat-square)](LICENSE)
 
-This repository provides the manifest and complete build instructions to compile and run **Android Automotive OS 17 r2** (`android-17.0.0_r2` / `CP4A.261205.010` / SDK `37.2` `CINNAMON_BUN_2`, security patch `2026-12-05`) natively on the **Google Pixel Tablet (`tangorpro`)**.
+This repository provides the manifest, prebuilt 1-click flashable images, and complete build instructions to compile and run **Android Automotive OS 17 r2** (`android-17.0.0_r2` / `CP4A.261205.010` / SDK `37.2` `CINNAMON_BUN_2`, security patch `2026-12-05`) natively on the **Google Pixel Tablet (`tangorpro`)**.
+
+> [!TIP]
+> **Want to flash without building from source?** Download the prebuilt 1-click flashable zip (`aaos17_r2_pixel_tablet_tangorpro_cp4a.zip` with `flash-all.sh` / `flash-all.bat` and embedded BootControl slot safety) from the [**Latest GitHub Release (`v17.0.0_r2-cp4a`)**](https://github.com/a17-tangorpro-aaos/manifest/releases/latest).
 
 ---
 
@@ -131,7 +135,7 @@ The manifest chains upstream `refs/tags/android-17.0.0_r2` (1,089 projects) with
 ```text
 +-------------------------------------------------------------------------+
 |                       Android Automotive Framework                      |
-|           (CarService, CarAudioService, CarLauncher, SystemUI)          |
+|         (CarService, CarAudioService, ScalableUI/DEWD, SystemUI)        |
 +------------------------------------+------------------------------------+
                                      |
                    +-----------------+-----------------+
