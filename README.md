@@ -6,7 +6,7 @@
 [![SoC](https://img.shields.io/badge/SoC-Google%20Tensor%20G2-blueviolet?style=flat-square)](https://store.google.com)
 [![AOSP](https://img.shields.io/badge/AOSP-17.0.0__r2%20%28SDK%2037.2%20%7C%20CP4A%29-orange?style=flat-square)](https://android.googlesource.com/platform/manifest/+/refs/tags/android-17.0.0_r2)
 [![Kernel](https://img.shields.io/badge/Kernel-6.1%20LTS-success?style=flat-square)](https://android.googlesource.com/device/google/tangorpro-kernels/6.1)
-[![License](https://img.shields.io/badge/License-Apache%202.0-lightgrey?style=flat-square)](LICENSE)
+[![License](https://img.shields.io/badge/License-Apache%202.0-lightgrey?style=flat-square)](https://www.apache.org/licenses/LICENSE-2.0)
 
 This repository provides the manifest, prebuilt 1-click flashable images, and complete build instructions to compile and run **Android Automotive OS 17 r2** (`android-17.0.0_r2` / `CP4A.261205.010` / SDK `37.2` `CINNAMON_BUN_2`, security patch `2026-12-05`) natively on the **Google Pixel Tablet (`tangorpro`)**.
 
@@ -115,7 +115,7 @@ The manifest chains upstream `refs/tags/android-17.0.0_r2` (1,089 projects) with
 | [`device_google_car`](https://github.com/a17-tangorpro-aaos/device_google_car) | `device/google_car` | `android-17.0.0_r2-tangorpro` | Rebased on r2 `tangorpro_car`; `system_ext` VHAL/AudioControl packaging, native Landscape ScalableUI/DEWD (`maindynamic`), `/product/usr/idc/*.idc`, `220 dpi`, `ORIENTATION_270`, and `config_defaultNightMode=2`. |
 | [`hardware_interfaces`](https://github.com/a17-tangorpro-aaos/hardware_interfaces) | `hardware/interfaces` | `android-17.0.0_r2-tangorpro` | Rebased on r2; relocates Vehicle HAL (`@V4`) & AudioControl HAL to `system_ext` (`type="framework"`). |
 | [`build_soong`](https://github.com/a17-tangorpro-aaos/build_soong) | `build/soong` | `android-17.0.0_r2-tangorpro` | Rebased on r2; allowlists legacy Tensor/Pixel graphics `Android.mk` files in `androidmk_denylist.go`. |
-| [`device_google_tangorpro`](https://github.com/a17-tangorpro-aaos/device_google_tangorpro) | `device/google/tangorpro` | `android-17.0.0_r2-tangorpro` | Device tree, pinned `TARGET_LINUX_KERNEL_VERSION := 6.1`, touchscreen IDC, and `inject_bootcontrol_hal.sh` (`cp4a`). |
+| [`device_google_tangorpro`](https://github.com/a17-tangorpro-aaos/device_google_tangorpro) | `device/google/tangorpro` | `android-17.0.0_r2-tangorpro` | Device tree, pinned `TARGET_LINUX_KERNEL_VERSION := 6.1`, and `inject_bootcontrol_hal.sh` (`cp4a`). |
 | [`device_google_gs201`](https://github.com/a17-tangorpro-aaos/device_google_gs201) | `device/google/gs201` | `android-17.0.0_r2-tangorpro` | Tensor G2 platform definitions, `panic=0`, and r2 USB compliance warning flag update. |
 | [`device_google_gs-common`](https://github.com/a17-tangorpro-aaos/device_google_gs-common) | `device/google/gs-common` | `android-17.0.0_r2-tangorpro` | Patched BootControl HAL (AIDL & HIDL) for slot safety (anti-EDL lockout). |
 | [`device_google_gs201-sepolicy`](https://github.com/a17-tangorpro-aaos/device_google_gs201-sepolicy) | `device/google/gs201-sepolicy` | `android-17.0.0_r2-tangorpro` | SELinux policies adapted for Android 17 compatibility. |
@@ -129,8 +129,13 @@ The manifest chains upstream `refs/tags/android-17.0.0_r2` (1,089 projects) with
 > [!NOTE]
 > **Git History Policy:** **100% (15 of 15)** of the repositories above preserve full upstream AOSP commit history (`android-17.0.0_r2` for AOSP forks, `24Q3` / `android-15.0.0_r1` for Pixel/Tensor trees) with zero squashed repositories.
 
-> [!TIP]
-> **Upgrading an existing `r1` workspace:** Switch the manifest branch (`repo init -b android-17.0.0_r2-tangorpro && repo sync -c --force-sync -j$(nproc)`). The 7 dropped r1 forks (`packages/services/Car`, `packages/apps/Car/Settings`, `build/release`, `external/skia`, `system/core`, `system/extras`, `system/unwinding`) automatically return to clean upstream `android-17.0.0_r2`.
+### Upgrading an Existing `r1` Workspace
+Switch the manifest branch and re-sync:
+```bash
+repo init -b android-17.0.0_r2-tangorpro
+repo sync -c --force-sync -j$(nproc)
+```
+The 7 dropped `r1` forks (`packages/services/Car`, `packages/apps/Car/Settings`, `build/release`, `external/skia`, `system/core`, `system/extras`, `system/unwinding`) automatically return to clean upstream `android-17.0.0_r2`.
 
 ---
 
