@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # Inject Safety-Patched BootControl HAL into Prebuilt vendor.img & Rebuild super
-# Target: Google Pixel Tablet (tangorpro) - Android Automotive OS 17 (Baklava)
+# Target: Google Pixel Tablet (tangorpro) - Android Automotive OS 17 r2 (CP4A)
 # ==============================================================================
 set -e
 
@@ -38,7 +38,7 @@ STAGED_VENDOR="$AOSP_ROOT/out/target/product/tangorpro/vendor.img"
 if [ ! -f "$TARGET_HAL" ]; then
     echo "[*] Compiled BootControl HAL not found. Compiling target now..."
     source build/envsetup.sh
-    lunch aosp_tangorpro_car-trunk_staging-userdebug
+    lunch aosp_tangorpro_car-cp4a-userdebug
     m android.hardware.boot-service.default-pixel -j$(nproc)
 fi
 
@@ -49,15 +49,20 @@ fi
 
 inject_hal() {
     local img="$1"
-    echo "[+] Injecting BootControl HAL into: $img"
-    debugfs -w "$img" << EOF
-rm /bin/hw/android.hardware.boot-service.default-pixel
-write $TARGET_HAL /bin/hw/android.hardware.boot-service.default-pixel
-sif /bin/hw/android.hardware.boot-service.default-pixel mode 0100755
-sif /bin/hw/android.hardware.boot-service.default-pixel uid 0
-sif /bin/hw/android.hardware.boot-service.default-pixel gid 2000
-ea_set /bin/hw/android.hardware.boot-service.default-pixel security.selinux u:object_r:hal_bootctl_default_exec:s0
+    local cmdfile
+    cmdfile="$(mktemp)"
+    cat > "$cmdfile" << EOF
+cd /bin/hw
+rm android.hardware.boot-service.default-pixel
+write $TARGET_HAL android.hardware.boot-service.default-pixel
+sif android.hardware.boot-service.default-pixel mode 0100755
+sif android.hardware.boot-service.default-pixel uid 0
+sif android.hardware.boot-service.default-pixel gid 2000
+ea_set android.hardware.boot-service.default-pixel security.selinux "u:object_r:hal_bootctl_default_exec:s0\000"
 EOF
+    echo "[+] Injecting BootControl HAL into: $img"
+    debugfs -w -f "$cmdfile" "$img"
+    rm -f "$cmdfile"
 }
 
 # 3. Inject into proprietary vendor image
@@ -75,7 +80,7 @@ fi
 # 5. Rebuild super.img with the updated vendor filesystem
 echo "[+] Rebuilding dynamic super.img..."
 source build/envsetup.sh
-lunch aosp_tangorpro_car-trunk_staging-userdebug
+lunch aosp_tangorpro_car-cp4a-userdebug
 m superimage -j$(nproc)
 
 echo "=================================================================="
