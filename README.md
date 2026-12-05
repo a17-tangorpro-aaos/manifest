@@ -16,7 +16,7 @@ This repository provides the manifest, prebuilt 1-click flashable images, and co
 ---
 
 ### Quick Navigation
-[**What's New in r2**](#whats-new-in-android-17-r2) •
+[**What's New in This r2 Port**](#whats-new-in-this-r2-port) •
 [**Requirements**](#requirements) •
 [**Source Code Setup**](#source-code-setup) •
 [**Repository Reference**](#repository-structure--modifications) •
@@ -27,19 +27,23 @@ This repository provides the manifest, prebuilt 1-click flashable images, and co
 
 ---
 
-## What's New in Android 17 r2
+## What's New in This `r2` Port
 
-Upgraded from `android-17.0.0_r1` (`CP2A.260605.016`, SDK `37.0`) to **`android-17.0.0_r2`** (`CP4A.261205.010`, SDK `37.2`, SPL `2026-12-05` — **Android 17 QPR2 / AAOS 26Q4**):
+### Upstream AOSP `android-17.0.0_r2` Base (Google)
+Upgraded from `android-17.0.0_r1` (`CP2A.260605.016`, SDK `37.0`) to **`android-17.0.0_r2`** (`CP4A.261205.010`, SDK `37.2`, SPL `2026-12-05` — **Android 17 QPR2 / AAOS 26Q4**), targeting the `cp4a` (`aosp_current`) release config with **JDK 25**, **DEX v41**, **D8 release mode by default**, and **Clang `r596125`**.
 
-> **Official Google Release Notes:** [Android Automotive 26Q4 (AAOS 17 QPR2)](https://source.android.com/docs/automotive/start/releases/aaos-26q4) • [Android 17 / QPR1 / QPR2 Platform Release Notes](https://source.android.com/docs/whatsnew/android-17-release)
+> For Google's full list of platform and automotive changes between `r1` and `r2`, see the official release notes:
+> [Android Automotive 26Q4 (AAOS 17 QPR2)](https://source.android.com/docs/automotive/start/releases/aaos-26q4) • [Android 17 / QPR1 / QPR2 Platform Release Notes](https://source.android.com/docs/whatsnew/android-17-release)
 
-* **Official `cp4a` Release Config:** Targets `aosp_tangorpro_car-cp4a-userdebug` (`aosp_current`) with **JDK 25**, **DEX v41**, **D8 release mode by default**, and **Clang `r596125`**.
-* **Leaner Fork Footprint (7 r1 Forks Dropped → Upstream AOSP):**
+### Pixel Tablet (`tangorpro`) Port Changes & Fixes Applied for `r2`
+The items below are **our device-porting changes and fixes** to bring up `android-17.0.0_r2` cleanly on Pixel Tablet hardware:
+
+* **Leaner Fork Footprint (7 `r1` Forks Dropped → Clean Upstream AOSP):**
   * `packages/services/Car`: Dropped completely! Native Android 17 r2 **Landscape ScalableUI / DEWD** (`CarReferenceDynamicRRO` + `StubCarLauncher` + `CarUpdatableDewdRRO`) runs straight from untouched upstream AOSP — eliminating the last squashed fork so **100% (15/15)** of custom repos preserve full upstream git history.
   * `packages/apps/Car/Settings`: Upstream r2 fixed `AudioRouteController.getDefaultAvailabilityStatus()` and moved `CarSettings` to `/system_ext` with AppFunctions V2.
   * `build/release`: Eliminated by pinning `TARGET_LINUX_KERNEL_VERSION := 6.1` directly in `device/google/tangorpro/device-tangorpro.mk`.
   * `external/skia`, `system/core`, `system/extras`, `system/unwinding`: All build cleanly from untouched upstream `android-17.0.0_r2`.
-* **r2 Device/HAL/UI Compatibility Fixes (2 New Forks):**
+* **Porting Fixes Applied for `r2` Bring-Up (2 New Forks):**
   * **`hardware_google_gchips` (new fork):** Replaced root-of-source-tree `include_dirs: ["."]` with `local_include_dirs: ["."]` in `gralloc4/interfaces/libs/drmutils/Android.bp` to satisfy r2 Soong's ban on whole-tree globs.
   * **`packages_apps_Car_LatinIME` (new fork):** Fixed an upstream `android-17.0.0_r2` regression (`def5c7ec02be`) in `KeyboardView.onBufferDraw()` where replacing `canvas.clipRect(mDirtyRect, Op.REPLACE)` with `canvas.clipRect(mDirtyRect)` without `canvas.save()`/`canvas.restore()` permanently collapsed `mCanvas`'s clip rect to empty, freezing the keyboard visually when switching between QWERTY and `123#` numbers/symbols.
   * **`hardware_google_graphics_common`:** Updated `hwc3/Android.mk` to `android.hardware.graphics.composer3-command-buffer-V5` after r2 split `composer3-command-buffer` into versioned header libraries.
